@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice to Chess &amp; Go</title>
+    <script type="module" src="/src/popup.ts"></script>
+    <style>
+      body { width: 280px; margin: 0; padding: 18px; font: 14px system-ui, sans-serif; color: #17202a; }
+      h1 { margin: 0 0 10px; font-size: 18px; }
+      p { line-height: 1.45; color: #4b5563; }
+      button { width: 100%; padding: 10px; border: 0; border-radius: 7px; color: white; background: #2563eb; font-weight: 650; cursor: pointer; }
+      button[aria-pressed="true"] { background: #b42318; }
+      #status { min-height: 1.4em; font-size: 12px; }
+      #audio { margin: 12px 0; padding: 10px; background: #f3f5f7; border-radius: 7px; font-size: 12px; }
+      #audio-device { margin: 0 0 7px; }
+      #audio-meter { height: 8px; overflow: hidden; background: #d7dce2; border-radius: 5px; }
+      #audio-level { width: 0; height: 100%; background: #22a06b; transition: width 80ms linear; }
+      #audio-state { margin: 6px 0 0; }
+      #check-audio { margin-top: 8px; padding: 7px; background: #526170; font-size: 12px; }
+      kbd { padding: 1px 4px; background: #eef1f4; border-radius: 3px; }
+    </style>
+  </head>
+  <body>
+    <h1>Voice to Chess &amp; Go</h1>
+    <p id="example">Di’ la casa di partenza e quella di arrivo, per esempio <kbd>e4 in e5</kbd>.</p>
+    <button id="toggle" type="button">Avvia ascolto</button>
+    <p id="status" role="status">Pronto.</p>
+    <section id="audio" aria-label="Diagnostica audio">
+      <p id="audio-device">Microfono: non verificato</p>
+      <div id="audio-meter" role="meter" aria-label="Livello audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="audio-level"></div></div>
+      <p id="audio-state">Premi “Verifica microfono” per controllare l’ingresso audio.</p>
+      <button id="check-audio" type="button">Verifica microfono</button>
+    </section>
+  </body>
+</html>

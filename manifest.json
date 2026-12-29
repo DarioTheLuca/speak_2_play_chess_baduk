@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Voice to Chess & Go",
+  "version": "0.2.0",
+  "description": "Esegui mosse di scacchi e giocate a Go con la voce.",
+  "action": {
+    "default_title": "Voice to Chess & Go",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://lichess.org/*", "https://www.chess.com/*", "https://chess.com/*", "https://online-go.com/*", "https://www.online-go.com/*", "https://101weiqi.com/*", "https://www.101weiqi.com/*", "https://101weiqi.cn/*", "https://www.101weiqi.cn/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
