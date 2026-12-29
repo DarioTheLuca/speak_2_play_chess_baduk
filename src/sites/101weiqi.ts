@@ -1,4 +1,5 @@
 import { normalizeSpeechText, parseGoPoint } from "../common";
+import type { SpeechLanguage } from "../language";
 
 export const weiqi101Hostnames = new Set(["101weiqi.com", "www.101weiqi.com", "101weiqi.cn", "www.101weiqi.cn"]);
 
@@ -29,7 +30,7 @@ function sendBridgeRequest(detail: Record<string, unknown>): BridgeResponse | un
   return response;
 }
 
-export function handle101WeiqiTranscript(transcript: string): string {
+export function handle101WeiqiTranscript(transcript: string, language: SpeechLanguage): string {
   const normalized = normalizeSpeechText(transcript);
   if (normalized === "play") {
     const response = sendBridgeRequest({ action: "play" });
@@ -44,7 +45,7 @@ export function handle101WeiqiTranscript(transcript: string): string {
       : `Non riesco ad aprire il problema successivo: ${lastError ?? "funzione non disponibile"}.`;
   }
 
-  const point = parseGoPoint(transcript);
+  const point = parseGoPoint(transcript, language);
   if (!point) return `Ho sentito “${transcript}”, ma non riconosco un’intersezione Go. Prova “acca otto” o “H8”.`;
   const fileIndex = "ABCDEFGHJKLMNOPQRST".toLowerCase().indexOf(point.file);
   const page = window as Window & { qqdata?: { lu?: number | string } };
@@ -55,6 +56,6 @@ export function handle101WeiqiTranscript(transcript: string): string {
   }
   const response = sendBridgeRequest({ fileIndex, rank: point.rank });
   return response?.ok
-    ? `Comando inviato: ${point.file.toUpperCase()}${point.rank}.`
+    ? `Ho sentito “${transcript}”: comando inviato ${point.file.toUpperCase()}${point.rank}.`
     : `Ho riconosciuto ${point.file.toUpperCase()}${point.rank}, ma 101weiqi non ha eseguito la mossa: ${lastError ?? "risposta del ponte assente"}.`;
 }

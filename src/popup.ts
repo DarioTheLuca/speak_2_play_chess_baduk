@@ -1,12 +1,46 @@
 const button = document.querySelector<HTMLButtonElement>("#toggle")!;
 const statusText = document.querySelector<HTMLElement>("#status")!;
 const exampleText = document.querySelector<HTMLElement>("#example")!;
+const languageSelect = document.querySelector<HTMLSelectElement>("#language")!;
 const checkAudioButton = document.querySelector<HTMLButtonElement>("#check-audio")!;
 const audioDeviceText = document.querySelector<HTMLElement>("#audio-device")!;
 const audioStateText = document.querySelector<HTMLElement>("#audio-state")!;
 const audioLevelBar = document.querySelector<HTMLElement>("#audio-level")!;
 const audioMeter = document.querySelector<HTMLElement>("#audio-meter")!;
 let monitoringAudio = false;
+let selectedLanguage: "it" | "en" = "it";
+let currentMode: "chess" | "go" = "chess";
+
+function renderExample(): void {
+  if (currentMode === "go") {
+    exampleText.innerHTML = selectedLanguage === "en"
+      ? 'Say one intersection, for example <kbd>H8</kbd> or <kbd>aitch eight</kbd>.'
+      : 'Di’ una sola intersezione, per esempio <kbd>H8</kbd> o <kbd>acca otto</kbd>.';
+  } else {
+    exampleText.innerHTML = selectedLanguage === "en"
+      ? 'Say the starting square and destination, for example <kbd>e4 to e5</kbd>.'
+      : 'Di’ la casa di partenza e quella di arrivo, per esempio <kbd>e4 in e5</kbd>.';
+  }
+}
+
+void chrome.storage.local.get({ speechLanguage: "it" }).then((stored) => {
+  selectedLanguage = stored.speechLanguage === "en" ? "en" : "it";
+  languageSelect.value = selectedLanguage;
+  renderExample();
+});
+
+languageSelect.addEventListener("change", async () => {
+  selectedLanguage = languageSelect.value === "en" ? "en" : "it";
+  languageSelect.value = selectedLanguage;
+  await chrome.storage.local.set({ speechLanguage: selectedLanguage });
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id) {
+    try {
+      await chrome.tabs.sendMessage(tab.id, { type: "set-language", language: selectedLanguage });
+    } catch { /* The selected language is stored for the next supported page load. */ }
+  }
+  renderExample();
+});
 
 function renderAudio(result: { audioDevice?: string; audioLevel?: number; audioError?: string }) {
   const level = result.audioLevel ?? 0;
@@ -48,9 +82,8 @@ async function update() {
   try {
     const result = await chrome.tabs.sendMessage(tab.id, { type: "status" });
     renderAudio(result);
-    exampleText.innerHTML = result.mode === "go"
-      ? 'Di’ una sola intersezione, per esempio <kbd>H8</kbd> o <kbd>acca otto</kbd>.'
-      : 'Di’ la casa di partenza e quella di arrivo, per esempio <kbd>e4 in e5</kbd>.';
+    currentMode = result.mode === "go" ? "go" : "chess";
+    renderExample();
     button.textContent = result.listening ? "Ferma ascolto" : "Avvia ascolto";
     button.setAttribute("aria-pressed", String(result.listening));
     statusText.textContent = result.message || (result.listening ? "In ascolto…" : "Pronto.");
@@ -65,10 +98,10 @@ button.addEventListener("click", async () => {
   if (!tab?.id) return;
   button.disabled = true;
   try {
+    await chrome.tabs.sendMessage(tab.id, { type: "set-language", language: selectedLanguage });
     const result = await chrome.tabs.sendMessage(tab.id, { type: "toggle" });
-    exampleText.innerHTML = result.mode === "go"
-      ? 'Di’ una sola intersezione, per esempio <kbd>H8</kbd> o <kbd>acca otto</kbd>.'
-      : 'Di’ la casa di partenza e quella di arrivo, per esempio <kbd>e4 in e5</kbd>.';
+    currentMode = result.mode === "go" ? "go" : "chess";
+    renderExample();
     button.textContent = result.listening ? "Ferma ascolto" : "Avvia ascolto";
     button.setAttribute("aria-pressed", String(result.listening));
     statusText.textContent = result.message;

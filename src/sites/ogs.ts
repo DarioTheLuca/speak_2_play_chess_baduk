@@ -1,4 +1,5 @@
 import { parseGoPoint } from "../common";
+import type { SpeechLanguage } from "../language";
 
 export const ogsHostnames = new Set(["online-go.com", "www.online-go.com"]);
 
@@ -77,9 +78,9 @@ function clickPoint(file: string, rank: number): boolean {
   return true;
 }
 
-export function handleOgsTranscript(transcript: string): string {
-  const point = parseGoPoint(transcript);
+export function handleOgsTranscript(transcript: string, language: SpeechLanguage): string {
+  const point = parseGoPoint(transcript, language);
   if (!point) return `Ho sentito “${transcript}”, ma non riconosco un’intersezione Go. Prova “acca otto” o “H8”.`;
   if (!clickPoint(point.file, point.rank)) return `Ho riconosciuto ${point.file.toUpperCase()}${point.rank}, ma non trovo la scacchiera di OGS.`;
-  return `Comando inviato: ${point.file.toUpperCase()}${point.rank}.`;
+  return `Ho sentito “${transcript}”: comando inviato ${point.file.toUpperCase()}${point.rank}.`;
 }

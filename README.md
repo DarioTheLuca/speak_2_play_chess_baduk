@@ -4,8 +4,8 @@ A TypeScript browser extension for controlling chess and Go boards with voice co
 
 ## How it works
 
-1. The content script detects which supported site is open and starts browser speech recognition in Italian when listening is enabled from the extension popup.
-2. Shared utilities normalize the transcript and parse chess squares or Go coordinates.
+1. The content script detects which supported site is open and starts browser speech recognition in the language selected in the extension popup. Italian and English are supported; the selection is saved between popup and page sessions.
+2. Shared utilities normalize the transcript and use language-specific letter and number mappings to parse chess squares or Go coordinates.
 3. A site-specific adapter handles the command for the active site:
    - **Lichess** and **Chess.com**: click the source square and then the destination square, for example, “e4 in e5”.
    - **OGS**: place one stone at the spoken Go coordinate, for example, “H8” or “acca otto”.

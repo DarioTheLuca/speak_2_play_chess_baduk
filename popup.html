@@ -7,10 +7,13 @@
     <script type="module" src="/src/popup.ts"></script>
     <style>
       body { width: 280px; margin: 0; padding: 18px; font: 14px system-ui, sans-serif; color: #17202a; }
-      h1 { margin: 0 0 10px; font-size: 18px; }
+      .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+      h1 { margin: 0; font-size: 18px; white-space: nowrap; }
       p { line-height: 1.45; color: #4b5563; }
       button { width: 100%; padding: 10px; border: 0; border-radius: 7px; color: white; background: #2563eb; font-weight: 650; cursor: pointer; }
       button[aria-pressed="true"] { background: #b42318; }
+      select { padding: 4px 5px; border: 1px solid #cbd5e1; border-radius: 6px; background: white; color: #17202a; }
+      #language { width: auto; max-width: 92px; font-size: 11px; }
       #status { min-height: 1.4em; font-size: 12px; }
       #audio { margin: 12px 0; padding: 10px; background: #f3f5f7; border-radius: 7px; font-size: 12px; }
       #audio-device { margin: 0 0 7px; }
@@ -22,7 +25,13 @@
     </style>
   </head>
   <body>
-    <h1>Voice to Chess &amp; Go</h1>
+    <header class="header">
+      <h1>Voice to Chess &amp; Go</h1>
+      <select id="language" aria-label="Lingua dei comandi vocali">
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="en">🇬🇧 English</option>
+      </select>
+    </header>
     <p id="example">Di’ la casa di partenza e quella di arrivo, per esempio <kbd>e4 in e5</kbd>.</p>
     <button id="toggle" type="button">Avvia ascolto</button>
     <p id="status" role="status">Pronto.</p>

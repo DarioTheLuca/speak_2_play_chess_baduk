@@ -1,3 +1,5 @@
+import { chessFileNames, goFileNames, numberWords, type SpeechLanguage } from "./language";
+
 export function normalizeSpeechText(text: string): string {
   return text.toLowerCase()
     .replace(/[’']/g, " ")
@@ -6,53 +8,33 @@ export function normalizeSpeechText(text: string): string {
     .trim();
 }
 
-export function parseChessSquares(text: string): string[] {
-  const numberWords: Record<string, string> = {
-    uno: "1", una: "1", one: "1", due: "2", two: "2", tre: "3", three: "3",
-    quattro: "4", four: "4", cinque: "5", five: "5", sei: "6", six: "6",
-    sette: "7", seven: "7", otto: "8", eight: "8",
-  };
-  const fileNames: Record<string, string> = {
-    a: "a", bi: "b", bee: "b", be: "b", ci: "c", ce: "c", cee: "c",
-    di: "d", de: "d", dee: "d", e: "e", effe: "f", eff: "f",
-    gi: "g", ge: "g", gee: "g", acca: "h", aitch: "h",
-  };
+export function parseChessSquares(text: string, language: SpeechLanguage): string[] {
+  const fileNames = chessFileNames[language];
+  const languageNumbers = numberWords[language];
   const normalized = normalizeSpeechText(text);
   const files = Object.keys(fileNames).join("|");
-  const ranks = "1|2|3|4|5|6|7|8|uno|una|one|due|two|tre|three|quattro|four|cinque|five|sei|six|sette|seven|otto|eight";
+  const rankWords = Object.keys(languageNumbers).filter((word) => languageNumbers[word] <= 8).join("|");
+  const ranks = `1|2|3|4|5|6|7|8|${rankWords}`;
   const pattern = new RegExp(`\\b(${files}|[a-h])\\s*(${ranks})\\b`, "g");
   return [...normalized.matchAll(pattern)].map((match) => {
     const file = fileNames[match[1]] ?? match[1];
-    const rank = numberWords[match[2]] ?? match[2];
+    const rank = languageNumbers[match[2]]?.toString() ?? match[2];
     return `${file}${rank}`;
   });
 }
 
 export type GoPoint = { file: string; rank: number };
 
-export function parseGoPoint(text: string): GoPoint | null {
-  const numberWords: Record<string, number> = {
-    uno: 1, una: 1, one: 1, due: 2, two: 2, tre: 3, three: 3,
-    quattro: 4, four: 4, cinque: 5, five: 5, sei: 6, six: 6,
-    sette: 7, seven: 7, otto: 8, eight: 8, nove: 9, nine: 9,
-    dieci: 10, ten: 10, undici: 11, dodici: 12, tredici: 13,
-    quattordici: 14, quindici: 15, sedici: 16, diciassette: 17,
-    diciotto: 18, diciannove: 19,
-  };
-  const fileNames: Record<string, string> = {
-    a: "a", bi: "b", bee: "b", be: "b", ci: "c", ce: "c", cee: "c",
-    di: "d", de: "d", dee: "d", e: "e", effe: "f", eff: "f",
-    gi: "g", ge: "g", gee: "g", acca: "h", aitch: "h",
-    kappa: "k", elle: "l", emme: "m", enne: "n", o: "o",
-    pi: "p", cu: "q", erre: "r", esse: "s", ti: "t",
-  };
+export function parseGoPoint(text: string, language: SpeechLanguage): GoPoint | null {
+  const fileNames = goFileNames[language];
+  const languageNumbers = numberWords[language];
   const normalized = normalizeSpeechText(text);
   const files = Object.keys(fileNames).join("|");
-  const ranks = "19|18|17|16|15|14|13|12|11|10|[1-9]|uno|una|one|due|two|tre|three|quattro|four|cinque|five|sei|six|sette|seven|otto|eight|nove|nine|dieci|ten|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove";
+  const ranks = `19|18|17|16|15|14|13|12|11|10|[1-9]|${Object.keys(languageNumbers).join("|")}`;
   const pattern = new RegExp(`\\b(${files}|[a-hj-t])\\s*(${ranks})\\b`, "g");
   for (const match of normalized.matchAll(pattern)) {
     const file = fileNames[match[1]] ?? match[1];
-    const rank = numberWords[match[2]] ?? Number(match[2]);
+    const rank = languageNumbers[match[2]] ?? Number(match[2]);
     if (rank >= 1 && rank <= 19) return { file, rank };
   }
   return null;
@@ -102,9 +84,10 @@ function clickChessSquare(board: HTMLElement, square: string): boolean {
 export function handleChessTranscript(
   transcript: string,
   boardSelector: string,
+  language: SpeechLanguage,
   setMessage: (message: string) => void,
 ): string {
-  const squares = parseChessSquares(transcript);
+  const squares = parseChessSquares(transcript, language);
   if (squares.length < 2) {
     const found = squares.length === 0
       ? "Non riconosco nessuna casa."
@@ -117,7 +100,7 @@ export function handleChessTranscript(
   clickChessSquare(board, move[0]);
   window.setTimeout(() => {
     clickChessSquare(board, move[1]);
-    setMessage(`Comando inviato: ${move[0]} → ${move[1]}.`);
+    setMessage(`Ho sentito “${transcript}”: comando inviato ${move[0]} → ${move[1]}.`);
   }, 120);
-  return `Ho sentito ${move[0]} in ${move[1]}; invio la mossa…`;
+  return `Ho sentito “${transcript}”: invio ${move[0]} → ${move[1]}…`;
 }

@@ -3,6 +3,7 @@
   "name": "Voice to Chess & Go",
   "version": "0.2.0",
   "description": "Esegui mosse di scacchi e giocate a Go con la voce.",
+  "permissions": ["storage"],
   "action": {
     "default_title": "Voice to Chess & Go",
     "default_popup": "popup.html"
